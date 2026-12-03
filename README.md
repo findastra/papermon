@@ -1,25 +1,25 @@
 # Paper Girl
 
-A free science discovery desk with a dark mauve reading view, playful illustrations, and real papers from eLife and five PLOS journals.
+**[Explore Paper Girl →](https://findastra.github.io/paper-girl/)**
 
-**[Live site](https://findastra.github.io/paper-girl/)** *(static edition on GitHub Pages)*
+Real science. Little rabbit holes. Paper Girl turns open-access research into three short sections: **the strange hook**, **the cool explanation**, and **why it matters**. Collect Paper Girl Cards, build your stack, and send a little curiosity to a friend. Free to explore, with original papers always a click away.
 
-- **Surprise me:** discovers a different article and checks its publisher summary and CC BY license.
-- **Article index:** searchable metadata for the supported Europe PMC collection; summary verification happens as papers are opened.
-- **Shared search history:** persistent anonymous filters, timestamps, results, and unsuccessful searches.
-- **Reading history:** an anonymous browser cookie prevents repeats across visits on the same browser.
-- **Daily paper:** a rotating selection with clearly attributed publisher explanations or prepared Paper Girl commentary.
+- **Surprise me:** discover a different paper, checked for a publisher summary and CC BY license.
+- **Short, consistent articles:** prepared Paper Girl commentary or clearly labeled excerpts from publisher explanations. The complete publisher text lives under Source details.
+- **Paper Girl Cards:** a stable card number and design for each paper, with exact-article sharing links.
+- **My stack:** a counter of unique saved cards and a collection you can reopen. Device collections work now.
+- **Article index:** search the supported Europe PMC collection by title, journal, or PMCID.
+- **Contributor corrections:** request an edit through a public GitHub draft that you review before submitting.
 
-Built with React, TypeScript, Vinext, Cloudflare Workers, and D1. No paid AI dependency. Publishing this repository does not itself deploy the Cloudflare site or copy the local article database.
+## Live site and account status
 
-## Live site (static edition)
+The live site is hosted free on GitHub Pages. Every push to main builds and publishes the static edition through .github/workflows/pages.yml. Discovery and index searches query Europe PMC; reading and search histories stay in the visitor's browser. The live site does **not** currently have a shared search-history database.
 
-The [live site](https://findastra.github.io/paper-girl/) is a static build of the same page, published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`. GitHub Pages has no server or database, so `lib/browser-library.ts` answers the app's `/api/*` requests in the visitor's browser:
+Email-and-username account UI and collection syncing are prepared, but **signup is disabled until an account service and email delivery are connected and verified**. No account has been created just by collecting a card. Only free service plans are authorized; no paid plan or billing has been configured.
 
-- **Surprise me** and the **article index** query Europe PMC directly from the browser.
-- **Reading history** and **search history** are kept in that browser's local storage, so search history is personal rather than shared between visitors.
+For account setup, apply supabase/collection.sql to the approved Supabase project, configure email sign-in with the live site as an allowed redirect, and configure a free email-delivery service. Put only the project URL and public publishable key in public/account-config.json; never a secret or service-role key. Test ownership isolation and sign-in from two devices before enabling the feature. Guest cards are imported only when the signed-in user chooses to add them.
 
-Build it locally with `npm run build:static`; the output goes to `dist-static/`. The Cloudflare edition is unchanged and still has the shared index and shared history.
+Build the GitHub Pages edition with npm run build:static; output is dist-static/. The separate Vinext/Cloudflare edition has D1-backed indexing and anonymous shared history, but has not been deployed. The GitHub Pages site remains the live version.
 
 ## Run locally
 
@@ -44,7 +44,7 @@ npm run build
 
 ## Sources and scope
 
-The supported collection is open-access, CC BY research from eLife, PLOS Biology, PLOS Genetics, PLOS Computational Biology, PLOS Pathogens, and PLOS Neglected Tropical Diseases. This is not an index of every scientific publication. Summary text retains publisher attribution and links to original papers. Illustrations are decorative, not scientific figures.
+The supported collection is open-access, CC BY research from eLife, PLOS Biology, PLOS Genetics, PLOS Computational Biology, PLOS Pathogens, and PLOS Neglected Tropical Diseases. This is not an index of every scientific publication. Summary text retains publisher attribution and links to original papers. Decorative illustrations are labeled separately from credited research figures.
 
 API reference: [Europe PMC](https://europepmc.org/RestfulWebService).
 
