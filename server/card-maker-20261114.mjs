@@ -41,6 +41,18 @@ export class CardError extends Error {
 /** A problem with this one paper (not the keys, the budget or a busy service): the page may try another paper. */
 const paperProblem = (message, extra = {}) => Object.assign(new CardError(message), {paper: true}, extra);
 
+/**
+ * What a friend's page shows when a card could not be made: a few fixed words (2026-12-21). The full reason, which may
+ * hold a provider's own error text or a key's name, goes only to the server's log on Astra's PC.
+ */
+export function publicMessage(e) {
+  if (!(e instanceof CardError)) return 'Something went wrong making the card.';
+  if (e.paper === true) return "That paper couldn't become a card.";
+  if (e.status === 400 || e.status === 404) return "That paper couldn't be found.";
+  if (e.status === 503) return "Papermon can't make new cards right now. Try again later.";
+  return 'Something went wrong making the card.';
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // 1. The paper
 // ---------------------------------------------------------------------------------------------------------------
