@@ -56,7 +56,12 @@
 </main>
 <script>
 // Everything friends typed is shown with textContent, never as HTML.
-const key = new URLSearchParams(location.search).get('key') || '';
+// The owner key comes in the link (#key=…, or ?key=… in an older link), is kept for this tab only and leaves the
+// address bar at once; it is sent in a header, so it never sits in an address (2026-12-21).
+const KEY_STORE = 'papermon:owner-key';
+const fromLink = (location.hash.match(/(?:^#|&)key=([A-Za-z0-9_-]{16,64})(?:&|$)/) || [])[1] || new URLSearchParams(location.search).get('key') || '';
+if (fromLink) { try { sessionStorage.setItem(KEY_STORE, fromLink); } catch {} history.replaceState(null, '', location.pathname); }
+const key = (() => { try { return fromLink || sessionStorage.getItem(KEY_STORE) || ''; } catch { return fromLink; } })();
 const view = document.getElementById('view');
 let data = null, tab = 'cards';
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
@@ -66,8 +71,8 @@ const who = r => r ? 'reader ' + r.slice(0, 6) : 'starter';
 const stars = n => '★'.repeat(n) + '☆'.repeat(4 - n);
 
 async function load() {
-  const res = await fetch('/api/owner?key=' + encodeURIComponent(key), {cache: 'no-store'});
-  if (!res.ok) { view.replaceChildren(el('p', {className: 'err', textContent: 'This page opens only on Astra’s PC, with the link the server printed.'})); return; }
+  const res = await fetch('/api/owner', {cache: 'no-store', headers: {'X-Papermon-Owner': key}});
+  if (!res.ok) { view.replaceChildren(el('p', {className: 'err', textContent: 'This page opens only on Astra’s PC, with its key: add #key= and the ownerKey from papermon-server-20261114.json (in Papermon’s data folder) to this page’s address.'})); return; }
   data = await res.json();
   const ups = Object.values(data.tallies).reduce((n, t) => n + t.up, 0), downs = Object.values(data.tallies).reduce((n, t) => n + t.down, 0);
   const stat = (label, value) => el('div', {className: 'stat'}, el('b', {textContent: value}), label);

@@ -22,8 +22,10 @@ these cards are good or bad. And I want to see these cards that my friends gener
   newest, card number or most liked. Notes, reports and who drew what never leave Astra's page
   (`components/card-catalog-20261114.tsx`, `app/card-catalog-20261114.css`).
 - **Astra's page** (`/owner`) lists every card with who drew it first (an anonymous id, never a name), its thumbs,
-  reasons and notes, every report and author message, and what each day cost. It opens only on her PC, with the owner
-  key the server prints when it starts.
+  reasons and notes, every report and author message, and what each day cost. It opens only on her PC, on its own
+  loopback port (`PAPERMON_OWNER_PORT`, never given to the tunnel), with the owner key: `ownerKey` in
+  `papermon-server-20261114.json` in her data folder, added to the page's address as `#key=…`. The page then keeps the
+  key for that tab only and takes it out of the address bar. Since 2026-12-21 the server no longer prints the key.
 - Without the server (no address in the build, or the PC asleep) the page works exactly as before.
 
 ## Where things are
@@ -62,6 +64,13 @@ the catalog under their own numbers (ten since PR #21: No. 1 to 10), so new card
 | `PAPERMON_ORIGINS` | the Papermon site | Pages allowed to talk to the server. |
 | `PAPERMON_WRITER` | `claude` | `dry` = a free stand-in writer for testing on this PC (no AI, the bat pup picture). Never for friends. |
 | `PAPERMON_PORT`, `PAPERMON_DATA` | | Loopback port and data folder. |
+| `PAPERMON_OWNER_PORT` | the server's port + 1 | Astra's page's own loopback port. Never give it to the tunnel. |
+| `PAPERMON_TOTAL_BUDGET_USD` | both budgets together | One daily stop for everything new cards cost, friends' and the mint pass's. |
+| `PAPERMON_REQUESTS_PER_MINUTE` | `240` | Requests a minute from one address (pictures have their own allowance, `PAPERMON_PICTURES_PER_MINUTE`, `600`). An active friend needs about 35. |
+| `PAPERMON_POSTS_PER_MINUTE` | `30` | Draws, thumbs and messages a minute from one reader. |
+| `PAPERMON_VOTE_CAPS`, `PAPERMON_MESSAGE_CAPS` | `100,300,2000`, `10,30,200` | Thumbs and messages kept a day: per reader, per address, and for everyone together. |
+| `PAPERMON_MIN_FREE_MB` | `2048` | Friends' writes pause while the data folder's drive has less free space than this. |
+| `PAPERMON_MAX_CONNECTIONS` | `256` | Open connections at once on the friends' port. |
 
 ## Reaching it from friends' phones
 
@@ -88,16 +97,30 @@ Astra, 2026-11-17: "can you please open up unlimited mints for me? I am going to
 ## Checks
 
 - `npm test` in `server/`: offline, no AI, no money (rules check, article text, a whole card made and saved, the mint
-  pass's limits and budget).
+  pass's limits and budget, and since 2026-12-21 every limit below, Astra's page's locks one by one, and startup lines
+  without the key).
 - With `PAPERMON_WRITER=dry`: the whole draw, a new card, reuse, five-a-day, thumbs, reports and the owner lock, end
   to end, at no cost.
 
 ## Safety
 
-Loopback only; the owner page needs the key and a request typed on this PC (tunnel requests are refused); request
-bodies capped at 64 KB; friends' text is stored as text and shown with `textContent`; no names, emails or addresses are
-kept (network addresses only as a salted hash, for the per-network limit); at most two new cards are made at once and
-one per friend; the daily budget stops new cards before the cap is passed.
+Loopback only; the owner page has its own port, needs the key (sent in a header, never in an address) and a request
+typed on this PC (tunnel requests are refused), and can't be framed by another page; request bodies capped at 64 KB;
+friends' text is stored as text and shown with `textContent`; no names, emails or addresses are kept (network
+addresses only as a salted hash, for the per-network limit); at most two new cards are made at once and one per friend;
+the daily budget stops new cards before the cap is passed.
+
+Limits (2026-12-21, from a two-reviewer check):
+
+- Requests a minute per address and per reader, checked before any other work. The address is the one Funnel forwards,
+  trusted only on requests carrying Funnel's own mark; an IPv6 address counts by its network (/64).
+- Daily caps on stored thumbs and messages (per reader, per address, for everyone), and a message keeps at most 4,000
+  characters. The caps are counted since the server started that day.
+- Friends' writes pause while the data folder's drive is nearly full.
+- A card that is being made holds its estimated cost until it is done, so cards started together can't overspend the
+  day's budget, and one total stops friends' and the mint pass's spending together.
+- POSTs must be JSON, and a browser may send them only from Papermon's own pages.
+- A card that can't be made gets a few fixed words for the page; the full reason goes only to the server's log.
 
 ## The first five real cards (2026-11-17)
 
