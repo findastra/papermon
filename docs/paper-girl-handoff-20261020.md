@@ -41,9 +41,9 @@ This chat is ending; no scheduled follow-up or messages to another chat were set
   remains unchanged. The tests themselves are included and were run locally.
 - Browser automation access was denied earlier; visual and interactive browser
   verification remains pending. HTTP success does not establish that review.
-- A local Vite preview was started at `http://127.0.0.1:4174/paper-girl/`.
+- A local Vite preview was started on a loopback port, at `/paper-girl/`.
   It is temporary and may stop after this chat. Restart with
-  `node node_modules/vite/bin/vite.js preview --config vite.static.config.ts --host 127.0.0.1 --port 4174 --strictPort`
+  `node node_modules/vite/bin/vite.js preview --config vite.static.config.ts --host 127.0.0.1 --port <port> --strictPort`
   from a checkout with the built `dist-static` output.
 
 ## Preserved work and limits

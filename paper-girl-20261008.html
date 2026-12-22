@@ -89,8 +89,7 @@
   }
 
   if (cfg.type === 'discord') {
-    const box = card('Existing local controllers', 'Start each installed companion first, then open its controls.');
-    link(box, 'Open OpenAI controls', 'http://127.0.0.1:38761/', 'button'); link(box, 'Open Anthropic controls', 'http://127.0.0.1:38762/', 'button');
+    const box = card('Existing local controllers', 'Start each installed companion first; its controls open from its own launcher.');
     h('p', 'Connection status has not been checked. If a page does not open, run its existing Start … Discord Presence.cmd launcher.', 'muted', box);
     checklist('Presence checklist', ['Discord desktop is running.', 'Activity sharing is enabled in Discord.', 'The intended companion is running.', 'The profile card was inspected in Discord.', 'If both apps are running, the visible result was checked rather than assumed.']); notesCard();
   }
